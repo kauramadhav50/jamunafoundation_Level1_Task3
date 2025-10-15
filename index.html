@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donation Calculator</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font and basic body style */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4; /* Very light mint green background */
+        }
+        /* Custom styles for the grid buttons to ensure consistent size and animation */
+        .grid button {
+            transition: all 0.15s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .grid button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+        }
+        .grid button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="container bg-white shadow-2xl rounded-2xl p-6 sm:p-10 w-full max-w-lg mx-auto border-t-4 border-green-500">
+        <!-- Header -->
+        <h1 class="text-4xl font-extrabold text-gray-800 mb-6 text-center">
+            🌲 Tree Donation Calculator
+        </h1>
+
+        <!-- Display Area for Total and Trees -->
+        <div class="display bg-green-50 border-2 border-green-200 rounded-xl p-4 mb-8 text-center" id="display">
+            <!-- Content will be updated by JavaScript -->
+            <p class="text-gray-600 text-base">Initializing...</p>
+        </div>
+
+        <!-- Donation Button Grid -->
+        <div class="grid grid-cols-3 gap-4 mb-8" role="group" aria-label="Donation Amounts">
+            <button data-amount="10" class="bg-green-100 text-green-700 font-bold py-3 rounded-xl hover:bg-green-200 text-lg">$10</button>
+            <button data-amount="20" class="bg-green-100 text-green-700 font-bold py-3 rounded-xl hover:bg-green-200 text-lg">$20</button>
+            <button data-amount="50" class="bg-green-100 text-green-700 font-bold py-3 rounded-xl hover:bg-green-200 text-lg">$50</button>
+            <button data-amount="100" class="bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700 text-lg">$100</button>
+            <button data-amount="200" class="bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700 text-lg">$200</button>
+            <button data-amount="500" class="bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700 text-lg">$500</button>
+            <button data-amount="2000" class="col-span-3 bg-indigo-500 text-white font-bold py-3 rounded-xl hover:bg-indigo-600 text-xl tracking-wider">
+                $2000 (Sponsor a Plot)
+            </button>
+        </div>
+
+        <!-- Reset Button -->
+        <button class="reset w-full bg-gray-200 text-gray-700 font-semibold py-3 rounded-xl hover:bg-gray-300 transition duration-150 ease-in-out shadow-md" id="resetBtn">
+            Reset Donation
+        </button>
+    </div>
+
+
+    <script>
+        // Donation Calculator Logic
+        
+        // Define the cost per tree for the calculation
+        const COST_PER_TREE = 5; // $5 per tree
+        
+        // Initialize variables to store the total donation and the number of trees
+        let totalDonation = 0;
+        let treesPlanted = 0;
+        
+        /**
+         * Updates the display element with the current total donation and trees planted.
+         */
+        function updateDisplay() {
+            const displayElement = document.getElementById('display');
+            
+            // Using innerHTML to apply specific Tailwind classes to the dynamically updated numbers
+            displayElement.innerHTML = `
+                <div class="flex flex-col sm:flex-row justify-center items-center space-y-2 sm:space-y-0 sm:space-x-8">
+                    <!-- Total Display -->
+                    <div class="flex items-end">
+                        <span class="font-medium text-lg text-gray-500 mr-2">Total Donation:</span> 
+                        <span class="text-green-600 font-extrabold text-3xl">$${totalDonation}</span>
+                    </div>
+
+                    <!-- Trees Planted Display -->
+                    <div class="flex items-end">
+                        <span class="font-medium text-lg text-gray-500 mr-2">Trees Planted:</span> 
+                        <span class="text-green-800 font-extrabold text-3xl">${treesPlanted} 🌳</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        /**
+         * Calculates the number of trees that can be planted with the current total donation.
+         */
+        function calculateTrees() {
+            treesPlanted = Math.floor(totalDonation / COST_PER_TREE);
+        }
+        
+        /**
+         * Handles the click event for the donation buttons.
+         * @param {Event} event - The click event object.
+         */
+        function handleDonationClick(event) {
+            // Get the donation amount from the data-amount attribute
+            const donationAmount = parseInt(event.currentTarget.dataset.amount);
+        
+            // Add the donation amount to the total
+            totalDonation += donationAmount;
+        
+            // Recalculate the trees and update the display
+            calculateTrees();
+            updateDisplay();
+        }
+        
+        /**
+         * Handles the click event for the reset button.
+         */
+        function handleResetClick() {
+            // Reset the total donation and trees planted to zero
+            totalDonation = 0;
+            treesPlanted = 0;
+        
+            // Update the display to show the reset values
+            updateDisplay();
+        }
+        
+        
+        // --- Event Listeners and Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const donationButtons = document.querySelectorAll('.grid button');
+            const resetButton = document.getElementById('resetBtn');
+
+            // 1. Add click listeners to all donation buttons
+            donationButtons.forEach(button => {
+                button.addEventListener('click', handleDonationClick);
+            });
+        
+            // 2. Add a click listener to the reset button
+            resetButton.addEventListener('click', handleResetClick);
+        
+            // 3. Initial display update
+            updateDisplay();
+        });
+    </script>
+</body>
+
+</html>
